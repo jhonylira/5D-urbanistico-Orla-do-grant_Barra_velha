@@ -94,7 +94,6 @@ button{cursor:pointer;border:none;background:none}
 .brand-apoio{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 8px 0 2px;margin-right:2px;border-right:1px solid rgba(0,0,0,.08)}
 .brand-apoio small{font-size:8px;line-height:1;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px}
 .brand-apoio img{height:22px;width:auto;display:block}
-@media (max-width:1560px){#autoria{bottom:auto;top:132px;max-width:300px}}
 
 /* ---- Tour guiado (modo explicação) ---- */
 #tourMask{position:fixed;inset:0;z-index:9000;display:none}
@@ -113,6 +112,10 @@ button{cursor:pointer;border:none;background:none}
 #tourCard .t-prev{background:#f0f0f3;color:#1d1d1f}
 #tourCard .t-next{background:#0a84ff;color:#fff}
 #autoria{position:fixed;right:10px;bottom:52px;z-index:40;max-width:340px;font-size:10px;line-height:1.3;color:var(--muted);text-align:right;background:rgba(255,255,255,.72);backdrop-filter:blur(6px);padding:3px 8px;border-radius:8px;pointer-events:none}
+/* Créditos: regras responsivas DEPOIS da base (evita top+bottom simultâneos esticando o quadro) */
+@media (max-width:1560px){#autoria{bottom:auto;top:132px;max-width:300px;height:auto}}
+@media (max-width:860px){#autoria{top:auto;left:10px;right:10px;max-width:none;bottom:calc(86px + env(safe-area-inset-bottom));font-size:9px;line-height:1.25;text-align:center;background:rgba(255,255,255,.80);-webkit-backdrop-filter:blur(6px)}}
+
 .kpi-hero{
   display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:13px;
   background:var(--pill-bg);border:1px solid var(--line);
