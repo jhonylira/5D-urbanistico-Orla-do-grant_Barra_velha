@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>5D Urbanístico Orla do Grant · Barra Velha/SC (AMV-BV-0054 · Orçamento V04 · R04)</title>
 <style>
 :root{
@@ -425,6 +425,69 @@ body.walking.touch #walkStick{display:block}
   .left-drawer{width:290px}
   .inspector{width:305px}
   .cmp-grid{grid-template-columns:1fr}
+}
+
+/* ===== ANCORAGEM PELA ALTURA REAL DA BARRA SUPERIOR (--tb, medida via JS; fallback = valores originais) ===== */
+.cam-bar{top:calc(var(--tb,62px) + 14px)}
+.ortho-bar{top:calc(var(--tb,62px) + 60px)}
+.left-drawer,.inspector{top:calc(var(--tb,62px) + 64px)}
+.layers-pop{top:calc(var(--tb,62px) + 66px);max-height:calc(100vh - var(--tb,62px) - 188px)}
+#toast{top:calc(var(--tb,62px) + 70px)}
+@media (max-width:1560px) and (min-width:861px){#autoria{top:calc(var(--tb,62px) + 70px)}}
+/* ===== RESPONSIVO MOBILE (topo compacto + elementos ancorados na altura real da barra: --tb) ===== */
+@media(max-width:860px){
+  .top-bar{top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;padding:8px 10px;gap:6px;border-radius:18px;flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+  .brand-grp{gap:8px;width:100%}
+  .brand-dot{width:30px;height:30px;border-radius:10px;font-size:11.5px}
+  .brand-apoio{padding:0 6px 0 0}
+  .brand-apoio small{font-size:7px}
+  .brand-apoio img{height:17px}
+  .brand-txt{min-width:0;flex:1}
+  .brand-txt h1{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+  .brand-txt span{font-size:10px}
+  .kpi-hero{padding:4px 8px;gap:5px;border-radius:10px;flex-shrink:0}
+  .kpi-hero strong{font-size:12.5px}
+  .kpi-badge{font-size:9px;padding:2px 6px}
+  .seg-ctrl,.top-actions{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .seg-ctrl::-webkit-scrollbar,.top-actions::-webkit-scrollbar{display:none}
+  .seg-btn{padding:6px 11px;font-size:11.5px;flex-shrink:0}
+  .pill-btn{min-height:32px;padding:0 11px;font-size:11.5px;flex-shrink:0}
+  .icon-btn{width:32px;height:32px;font-size:13px;flex-shrink:0}
+  .cam-bar{top:calc(var(--tb,150px) + 6px);left:8px;right:8px;transform:none;max-width:none;padding:4px 6px}
+  .cam-pill{min-height:30px;padding:0 10px;font-size:11.5px;flex-shrink:0}
+  .ortho-bar{top:calc(var(--tb,150px) + 50px);left:8px;right:8px;transform:none;flex-wrap:wrap;justify-content:center;border-radius:16px}
+  .ortho-bar.show{display:flex}
+  .left-drawer,.inspector{top:calc(var(--tb,150px) + 50px);left:8px;right:8px;width:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+  .left-drawer.collapsed{transform:translateX(calc(-100% - 20px))}
+  .inspector.hidden{transform:translateX(calc(100% + 20px))}
+  .layers-pop{top:calc(var(--tb,150px) + 50px);left:8px;right:8px;width:auto;max-height:calc(100vh - var(--tb,150px) - 160px)}
+  #toast{top:calc(var(--tb,150px) + 50px)}
+  .dock-4d{bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100vw - 16px);padding:8px 12px;gap:10px;border-radius:18px}
+  .play-btn{width:38px;height:38px;font-size:14px}
+  .slider-meta b{font-size:11.5px}
+  .slider-meta span{font-size:10px;overflow:hidden;text-overflow:ellipsis}
+  #autoria{bottom:calc(78px + env(safe-area-inset-bottom))}
+  .modal-bg{padding:10px}
+  .modal-card{padding:16px;border-radius:18px;max-height:92vh}
+  .help-grid,.det-grid{grid-template-columns:1fr}
+  .det-stage{height:46vh}
+  .det-side{max-height:none}
+  #walkHud{bottom:calc(10px + env(safe-area-inset-bottom));font-size:11px}
+  #walkStick{bottom:calc(120px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){.kpi-badge{display:none}}
+@media(max-width:860px){body:has(#leftDrawer:not(.collapsed)) #autoria,body:has(#inspector:not(.hidden)) #autoria,body:has(.layers-pop.open) #autoria{display:none}}
+@media(max-width:420px){
+  .brand-txt span{display:none}
+  .seg-btn{padding:6px 9px;font-size:11px}
+  #autoria{font-size:8.5px}
+}
+/* celular deitado: pouca altura → esconde créditos longos e compacta */
+@media(max-height:500px) and (orientation:landscape){
+  .top-bar{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .brand-txt span,.brand-apoio{display:none}
+  .seg-ctrl,.top-actions{width:auto;flex:1;min-width:0}
+  #autoria{display:none}
 }
 </style>
 </head>
@@ -6955,6 +7018,15 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
   renderDrawer();
   loadModel();
   requestAnimationFrame(animate);
+})();
+</script>
+<script>
+/* Mede a altura real da barra superior (varia com quebra de linha) e publica em --tb */
+(() => {
+  const tb = document.querySelector(".top-bar"); if (!tb) return;
+  const set = () => document.documentElement.style.setProperty("--tb", Math.round(tb.getBoundingClientRect().bottom) + "px");
+  set(); addEventListener("resize", set); addEventListener("orientationchange", () => setTimeout(set, 250));
+  if (window.ResizeObserver) new ResizeObserver(set).observe(tb);
 })();
 </script>
 <div id="autoria">Projeto elaborado por <b>Jhony Lira</b>, em exercício como Arquiteto e Urbanista da AMVALI, Especialista em Cidades Responsivas · Permissão apenas para interação e consulta pública.<br><b>Situação: o projeto ainda não foi executado e está em trâmite para a etapa de licitação, após a aprovação do gestor.</b></div>
