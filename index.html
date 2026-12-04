@@ -112,7 +112,7 @@ button{cursor:pointer;border:none;background:none}
 #tourCard .t-skip{background:transparent;color:#6e6e73;margin-right:auto}
 #tourCard .t-prev{background:#f0f0f3;color:#1d1d1f}
 #tourCard .t-next{background:#0a84ff;color:#fff}
-#autoria{position:fixed;right:10px;bottom:52px;z-index:40;max-width:330px;font-size:10px;line-height:1.3;color:var(--muted);text-align:right;background:rgba(255,255,255,.72);backdrop-filter:blur(6px);padding:3px 8px;border-radius:8px;pointer-events:none}
+#autoria{position:fixed;right:10px;bottom:52px;z-index:40;max-width:340px;font-size:10px;line-height:1.3;color:var(--muted);text-align:right;background:rgba(255,255,255,.72);backdrop-filter:blur(6px);padding:3px 8px;border-radius:8px;pointer-events:none}
 .kpi-hero{
   display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:13px;
   background:var(--pill-bg);border:1px solid var(--line);
@@ -6954,7 +6954,7 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
   requestAnimationFrame(animate);
 })();
 </script>
-<div id="autoria">Projeto elaborado por <b>Jhony Lira</b>, em exercício como Arquiteto e Urbanista da AMVALI, Especialista em Cidades Responsivas · Permissão apenas para interação e consulta pública.</div>
+<div id="autoria">Projeto elaborado por <b>Jhony Lira</b>, em exercício como Arquiteto e Urbanista da AMVALI, Especialista em Cidades Responsivas · Permissão apenas para interação e consulta pública.<br><b>Situação: o projeto ainda não foi executado e está em trâmite para a etapa de licitação, após a aprovação do gestor.</b></div>
 
 <div id="tourMask"></div><div id="tourSpot"></div>
 <div id="tourCard" role="dialog" aria-live="polite"><div class="t-step"></div><h3></h3><p></p><div class="t-dots"></div>
@@ -6963,7 +6963,7 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
 (() => {
   const PASSOS = [
     { alvo: null, t: "Bem-vindo ao 5D Urbanístico da Orla do Grant",
-      p: "Esta é a maquete digital da obra ligada ao orçamento (5D) e ao cronograma (4D). Em 1 minuto você aprende a explorar. Use as setas do teclado ou os botões abaixo." },
+      p: "Esta é a maquete digital da obra ligada ao orçamento (5D) e ao cronograma (4D). O projeto ainda não foi executado e está em trâmite para a etapa de licitação, após a aprovação do gestor. Em 1 minuto você aprende a explorar: use as setas do teclado ou os botões abaixo." },
     { alvo: [".brand-grp"], t: "Projeto e valor da obra",
       p: "Aqui estão o nome do projeto, a extensão da orla e o valor total do orçamento vigente, com BDI." },
     { alvo: [".seg-ctrl"], t: "Versões do orçamento",
