@@ -489,6 +489,14 @@ body.walking.touch #walkStick{display:block}
   .seg-ctrl,.top-actions{width:auto;flex:1;min-width:0}
   #autoria{display:none}
 }
+
+/* R05: painel do modo 3ª pessoa compacto no celular (não cobre joystick nem créditos) */
+@media(max-width:860px){
+  body.walking #autoria{display:none}
+  #walkHud{bottom:auto;top:calc(var(--tb,150px) + 8px);left:8px;right:8px;transform:none;max-width:none;padding:8px 10px;font-size:11px;line-height:1.35}
+  body.touch #walkLockHint{display:none}
+  #walkStick{bottom:calc(28px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -680,9 +688,10 @@ body.walking.touch #walkStick{display:block}
     <button class="pill-btn" id="btnCharExecutivo" style="display:none;min-height:26px;padding:0 12px;font-size:11.5px">👔 Executivo</button>
     <button class="pill-btn" id="btnCharOperario" style="display:none;min-height:26px;padding:0 12px;font-size:11.5px">👷 Operário</button>
     <button class="pill-btn" id="btnCharLobo" style="min-height:26px;padding:0 12px;font-size:11.5px">🐺 Lobo</button>
+    <button class="pill-btn" id="btnCharAlbatroz" style="min-height:26px;padding:0 12px;font-size:11.5px">🪶 Albatroz</button>
   </div>
-  <b>🐺 Modo Lobo (3ª pessoa)</b> · <kbd>W A S D</kbd>/<kbd>setas</kbd> andar · <kbd>Shift</kbd> correr · <kbd>Espaço</kbd> pular · <kbd>Q</kbd> sentar · arraste p/ girar · roda = zoom · <kbd>Esc</kbd> sair
-  <div style="font-size:10px;color:var(--muted);margin-top:4px">Modelo do lobo: “Wolf low-poly rigged” © 3DHaupt (BlendSwap #24800)</div>
+  <span id="walkHelp"><b>🐺 Modo Lobo (3ª pessoa)</b> · <kbd>W A S D</kbd>/<kbd>setas</kbd> andar · <kbd>Shift</kbd> correr · <kbd>Espaço</kbd> pular · <kbd>Q</kbd> sentar · arraste p/ girar · roda = zoom · <kbd>Esc</kbd> sair</span>
+  <div id="walkCredit" style="font-size:10px;color:var(--muted);margin-top:4px">Modelo do lobo: “Wolf low-poly rigged” © 3DHaupt (BlendSwap #24800)</div>
   <div id="walkLockHint" style="font-size:11px;margin-top:4px;font-weight:600">🎮 Clique no 3D para mouse livre (câmera estilo GTA)</div>
   <div id="walkPrompt"></div>
 </div>
@@ -6228,7 +6237,7 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
     if (WALK.wCur && WALK.wActs[WALK.wCur]) WALK.wActs[WALK.wCur].fadeOut(0.25);
     WALK.wCur = name;
   }
-  const CHAR_ORDER = ["lobo"];
+  const CHAR_ORDER = ["lobo", "albatroz"];
   function loadGlbChar(key, cb) {
     WALK.gl = WALK.gl || {};
     if (WALK.gl[key] !== undefined) { cb && cb(); return; }
@@ -6255,7 +6264,166 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
     if (c.cur && c.acts[c.cur]) c.acts[c.cur].fadeOut(0.2);
     c.cur = name;
   }
+
+  // ---------------------------------------------------------------------
+  // R05 — ALBATROZ (Thalassarche melanophris): personagem voador em 3ª pessoa
+  // Modelo/rig/animações feitos no Blender (assets/personagem_albatroz.glb: Planar · Bater · Mergulho)
+  // ---------------------------------------------------------------------
+  const HUD_TXT = {
+    lobo: ['<b>🐺 Modo Lobo (3ª pessoa)</b> · <kbd>W A S D</kbd>/<kbd>setas</kbd> andar · <kbd>Shift</kbd> correr · <kbd>Espaço</kbd> pular · <kbd>Q</kbd> sentar · arraste p/ girar · roda = zoom · <kbd>Esc</kbd> sair',
+      'Modelo do lobo: “Wolf low-poly rigged” © 3DHaupt (BlendSwap #24800)'],
+    albatrozTouch: ['<b>🪶 Albatroz</b> · 🕹 joystick: ←→ curva · ↑ sobe batendo asas · ↓ desce (todo p/ baixo = mergulho) · arraste a tela p/ olhar',
+      'Albatroz-de-sobrancelha-negra · 2,3 m de envergadura'],
+    loboTouch: ['<b>🐺 Lobo</b> · 🕹 joystick anda · arraste a tela p/ girar a câmera',
+      'Modelo do lobo: © 3DHaupt (BlendSwap #24800)'],
+    albatroz: ['<b>🪶 Albatroz (voo livre)</b> · <kbd>A D</kbd>/<kbd>←→</kbd> curvar · <kbd>W</kbd>/<kbd>↑</kbd> subir · <kbd>S</kbd>/<kbd>↓</kbd> descer · <kbd>Espaço</kbd> bater asas · <kbd>Shift</kbd> mergulho rápido · arraste p/ olhar · roda = zoom · <kbd>Esc</kbd> sair',
+      'Albatroz-de-sobrancelha-negra (2,3 m de envergadura) · modelo e animações: Rasterizze / Blender'],
+  };
+  function setHud(mode) {
+    const touch = document.body.classList.contains("touch") || ("ontouchstart" in window);
+    const t = (touch && HUD_TXT[mode + "Touch"]) || HUD_TXT[mode] || HUD_TXT.lobo;
+    const h = document.getElementById("walkHelp"), c = document.getElementById("walkCredit");
+    if (h) h.innerHTML = t[0]; if (c) c.textContent = t[1];
+    const p = document.getElementById("walkPrompt"); if (p && mode === "albatroz") p.style.display = "none";
+  }
+  const FLY = { bird: null, mixer: null, acts: {}, cur: null, speed: 12, turn: 0, climb: 0, flapT: 0, vy: 0, floor: null, ahead: false, coll: [], sea: 0, top: 160, c: new THREE.Vector3(), R: 400, ready: false };
+  const _fRay = new THREE.Raycaster();
+  function loadAlbatross(cb) {
+    if (FLY.bird !== null) { cb && cb(); return; }
+    FLY.bird = undefined;
+    new GLTFLoader().load("./assets/personagem_albatroz.glb", (g) => {
+      const root = new THREE.Group(); root.rotation.order = "YXZ";
+      const m = g.scene; m.scale.setScalar(1.6);   // ~1,6× p/ leitura na escala urbana (2,3 m reais)
+      m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+      root.add(m); scene.add(root); root.visible = false;
+      FLY.bird = root; FLY.mixer = new THREE.AnimationMixer(m);
+      g.animations.forEach((a) => { FLY.acts[a.name] = FLY.mixer.clipAction(a); });
+      cb && cb();
+    }, undefined, (e) => { console.warn("albatroz", e); FLY.bird = null; toast("Não foi possível carregar o albatroz"); });
+  }
+  function flyPlay(name, fade = 0.35) {
+    if (FLY.cur === name || !FLY.acts[name]) return;
+    FLY.acts[name].reset().fadeIn(fade).play();
+    if (FLY.cur && FLY.acts[FLY.cur]) FLY.acts[FLY.cur].fadeOut(fade);
+    FLY.cur = name;
+  }
+  function flyPrepare() {
+    const box = new THREE.Box3().setFromObject(modelRoot);
+    box.getCenter(FLY.c);
+    FLY.R = Math.max(120, 0.5 * Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) + 60);
+    let sea = -Infinity;
+    oceanMeshes.forEach((o) => { const b = new THREE.Box3().setFromObject(o); if (isFinite(b.max.y)) sea = Math.max(sea, b.max.y); });
+    FLY.sea = isFinite(sea) ? sea : box.min.y;
+    FLY.top = Math.max(box.max.y, FLY.sea) + 140;
+    FLY.coll = allMeshes.filter((m) => { const i = meshInfoMap.get(m); return m.visible && !(i && /Oceano/.test(i.key)); });
+    FLY.ready = true;
+  }
+  function flyFloor(x, z) {
+    _fRay.set(new THREE.Vector3(x, FLY.top + 40, z), _down); _fRay.far = FLY.top + 400;
+    const h = _fRay.intersectObjects(FLY.coll, false);
+    return h.length ? h[0].point.y : null;
+  }
+  function takeOff() {
+    if (!FLY.ready) flyPrepare();
+    const f = flyFloor(WALK.pos.x, WALK.pos.z);
+    WALK.pos.y = Math.max(WALK.pos.y, f ?? WALK.pos.y, FLY.sea) + 14;
+    FLY.speed = 12; FLY.turn = 0; FLY.climb = 0; FLY.vy = 0; FLY.flapT = 1.2; FLY.floor = f;
+  }
+  function land() {
+    // volta ao chão caminhável mais próximo (ou ao ponto inicial, se estiver sobre o mar)
+    wRay.set(new THREE.Vector3(WALK.pos.x, WALK.pos.y + 5, WALK.pos.z), _down); wRay.far = 600;
+    const h = wRay.intersectObjects(WALK.walkables, false);
+    if (h.length) { WALK.pos.y = h[0].point.y; }
+    else { const sp = catalogEntries.find((c) => /Lazer1_Calcada/.test(c.objeto_glb || "")); const c = sp && sp.centro_threejs ? sp.centro_threejs : [0, 5, 0]; WALK.pos.set(c[0], groundAt(c[0], 60, c[2], 0) ?? c[1], c[2]); }
+    WALK.vy = 0;
+  }
+  const angD = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+  function updateFly(dt) {
+    dt = Math.min(dt, 0.05);
+    const k = WALK.keys, B = FLY.bird;
+    const cl = (v) => Math.max(-1, Math.min(1, v));
+    const turnIn = cl((k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + WALK.stick.x);
+    const climbIn = cl((k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) - WALK.stick.y);
+    const dive = !!(k.ShiftLeft || k.ShiftRight) || WALK.stick.y > 0.85;
+    if (k.Space) { FLY.flapT = 1.4; k.Space = false; }
+    // velocidade: planeio ~12 m/s, mergulho ~24 m/s
+    FLY.speed += ((dive ? 24 : (FLY.flapT > 0 ? 15 : 12)) - FLY.speed) * Math.min(1, dt * 1.1);
+    FLY.turn += (turnIn - FLY.turn) * Math.min(1, dt * 3);
+    FLY.climb += (climbIn - FLY.climb) * Math.min(1, dt * 2.5);
+    WALK.heading -= FLY.turn * 1.05 * dt;
+    // limite da área: curva suave de volta ao centro da orla
+    const dx = WALK.pos.x - FLY.c.x, dz = WALK.pos.z - FLY.c.z, dist = Math.hypot(dx, dz);
+    if (dist > FLY.R) WALK.heading += angD(Math.atan2(dx, dz), WALK.heading) * Math.min(1, dt * 0.9 * Math.min(3, (dist - FLY.R) / 40 + 0.5));
+    let vyT = FLY.climb * 6.5 - 0.7 + (FLY.flapT > 0 ? 3.2 : 0) - (dive ? 5 : 0);
+    FLY.flapT = Math.max(0, FLY.flapT - dt);
+    // desvio automático de prédios/árvores à frente
+    WALK.frame += 1;
+    const fwd = new THREE.Vector3(-Math.sin(WALK.heading), 0, -Math.cos(WALK.heading));
+    if (WALK.frame % 3 === 0) {
+      _fRay.set(WALK.pos, fwd); _fRay.far = Math.max(10, FLY.speed * 1.4);
+      FLY.ahead = _fRay.intersectObjects(FLY.coll, false).length > 0;
+    }
+    if (WALK.frame % 4 === 0 || FLY.floor === undefined) FLY.floor = flyFloor(WALK.pos.x, WALK.pos.z);
+    if (FLY.ahead) { vyT = Math.max(vyT, 9); FLY.flapT = Math.max(FLY.flapT, 0.3); }
+    FLY.vy += (vyT - FLY.vy) * Math.min(1, dt * 3);
+    WALK.pos.addScaledVector(fwd, FLY.speed * dt);
+    WALK.pos.y += FLY.vy * dt;
+    const minY = Math.max(FLY.floor ?? -Infinity, FLY.sea) + 2.2;
+    if (WALK.pos.y < minY) { WALK.pos.y += (minY - WALK.pos.y) * Math.min(1, dt * 8); if (FLY.vy < 0) FLY.vy *= 0.5; }
+    if (WALK.pos.y > FLY.top) { WALK.pos.y = FLY.top; FLY.vy = Math.min(FLY.vy, 0); }
+    // ave: inclinação nas curvas + arfagem conforme subida/descida
+    B.position.copy(WALK.pos);
+    B.rotation.y = WALK.heading;
+    B.rotation.x += (Math.max(-0.55, Math.min(0.45, FLY.vy * 0.055)) - B.rotation.x) * Math.min(1, dt * 4);
+    B.rotation.z += (-FLY.turn * 0.75 - B.rotation.z) * Math.min(1, dt * 4);
+    if (dive) flyPlay("Mergulho", 0.3);
+    else if (FLY.flapT > 0 || FLY.climb > 0.3 || FLY.ahead) flyPlay("Bater", 0.25);
+    else flyPlay("Planar", 0.5);
+    if (FLY.acts.Bater) FLY.acts.Bater.timeScale = 1 + 0.4 * Math.max(0, FLY.climb);
+    FLY.mixer.update(dt);
+    // câmera de perseguição: volta para trás da ave quando o usuário não está olhando em volta
+    if (performance.now() - (WALK.lookT || 0) > 1400 && !WALK.drag) {
+      WALK.yaw += angD(WALK.heading, WALK.yaw) * Math.min(1, dt * 2.2);
+      WALK.pitch += (0.24 - FLY.vy * 0.012 - WALK.pitch) * Math.min(1, dt * 1.5);
+    }
+    const hc = WALK.pos.clone(); hc.y += 0.8;
+    const camDir = new THREE.Vector3(Math.sin(WALK.yaw) * Math.cos(WALK.pitch), Math.sin(WALK.pitch), Math.cos(WALK.yaw) * Math.cos(WALK.pitch));
+    const cp = hc.clone().addScaledVector(camDir, WALK.dist);
+    const fc = Math.max(FLY.floor ?? -Infinity, FLY.sea) + 1.0;
+    if (cp.y < fc) cp.y = fc;
+    camera.position.lerp(cp, Math.min(1, dt * 6));
+    camera.lookAt(hc);
+    controls.target.copy(hc);
+  }
   function setCharacter(mode) {
+    const wasFlying = WALK.mode === "albatroz";
+    const bAlb = document.getElementById("btnCharAlbatroz");
+    if (mode === "albatroz") {
+      loadAlbatross(() => {
+        if (!FLY.bird) return;
+        if (WALK.char) WALK.char.visible = false;
+        if (WALK.wolf) WALK.wolf.visible = false;
+        if (WALK.humanRP) WALK.humanRP.root.visible = false;
+        if (WALK.gl) Object.values(WALK.gl).forEach((c) => { if (c) c.root.visible = false; });
+        if (WALK.active && !wasFlying) takeOff();
+        WALK.mode = "albatroz";
+        FLY.bird.visible = WALK.active;
+        FLY.bird.position.copy(WALK.pos); FLY.bird.rotation.set(0, WALK.heading, 0);
+        FLY.cur = null; flyPlay("Planar", 0);
+        WALK.prompt = null;
+        WALK.dist = 9; WALK.pitch = 0.24;
+        ["Humano", "Lobo"].forEach((k) => document.getElementById("btnChar" + k).classList.remove("accent-on"));
+        if (bAlb) bAlb.classList.add("accent-on");
+        setHud("albatroz");
+        const pr = document.getElementById("walkPrompt"); if (pr) pr.style.display = "none";
+      });
+      return;
+    }
+    if (FLY.bird) FLY.bird.visible = false;
+    if (bAlb) bAlb.classList.remove("accent-on");
+    if (wasFlying && WALK.active) land();
+    if (wasFlying) WALK.mode = mode;
+    setHud(mode);
     if (mode === "executivo" || mode === "operario") {
       loadGlbChar(mode, () => {
         if (!WALK.gl[mode]) { setCharacter("humano"); return; }
@@ -6301,7 +6469,7 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
   }
   function enterWalk() {
     if (!modelRoot) return;
-    setTimeout(() => toast("🐺 Modo Lobo — WASD anda · Shift corre · Espaço pula · E detalha · Esc sai", 3800), 50);
+    setTimeout(() => toast(WALK.mode === "albatroz" ? "🪶 Albatroz — A/D curva · W/S sobe e desce · Espaço bate asas · Shift mergulha · Esc sai" : "🐺 Modo Lobo — WASD anda · Shift corre · Espaço pula · E detalha · Esc sai · 🪶 troque p/ Albatroz no painel", 4200), 50);
     WALK.walkables = allMeshes.filter((m) => { const i = meshInfoMap.get(m); return i && WALKABLE_RE.test(i.key) && m.visible; });
     WALK.obstacles = allMeshes.filter((m) => { const i = meshInfoMap.get(m); return i && !WALKABLE_RE.test(i.key) && !/Oceano|Vegetacao|Enrocamento/.test(i.key) && (i.zona !== "ENV" || /Edificacoes/.test(i.key)); });
     WALK.inter = workMeshes.filter((m) => { const i = meshInfoMap.get(m); return i && APP_DATA.detalhes && APP_DATA.detalhes[i.key]; })
@@ -6317,6 +6485,7 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
     WALK.yaw = Math.atan2(camera.position.x - c[0], camera.position.z - c[2]);
     WALK.heading = WALK.yaw + Math.PI;
     WALK.active = true;
+    if (WALK.mode === "albatroz") { FLY.ready = false; takeOff(); }
     STATE.showGhost = false; setMonth(curScenario().prazo_meses || 10);
     controls.enabled = false; camAnim = null;
     WALK.savedNear = camera.near; camera.near = 0.08; camera.updateProjectionMatrix();
@@ -6332,6 +6501,7 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
     if (WALK.wolf) WALK.wolf.visible = false;
     if (WALK.humanRP) WALK.humanRP.root.visible = false;
     if (WALK.gl) Object.values(WALK.gl).forEach((c) => { if (c) c.root.visible = false; });
+    if (FLY.bird) FLY.bird.visible = false;
     controls.enabled = true;
     camera.near = WALK.savedNear; camera.updateProjectionMatrix();
     controls.target.copy(WALK.pos);
@@ -6341,6 +6511,7 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
     clampTargetAndCamera();
   }
   function updateWalk(dt) {
+    if (WALK.mode === "albatroz" && FLY.bird) { updateFly(dt); return; }
     dt = Math.min(dt, 0.05);
     const k = WALK.keys;
     let fx = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + WALK.stick.x;
@@ -6438,11 +6609,13 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
   document.getElementById("btnWalk").addEventListener("click", () => (WALK.active ? exitWalk() : enterWalk()));
   document.getElementById("btnCharHumano").addEventListener("click", (e) => { e.currentTarget.blur(); setCharacter("humano"); });
   document.getElementById("btnCharLobo").addEventListener("click", (e) => { e.currentTarget.blur(); setCharacter("lobo"); });
+  document.getElementById("btnCharAlbatroz").addEventListener("click", (e) => { e.currentTarget.blur(); setCharacter("albatroz"); });
   document.getElementById("btnCharExecutivo").addEventListener("click", (e) => { e.currentTarget.blur(); setCharacter("executivo"); });
   document.getElementById("btnCharOperario").addEventListener("click", (e) => { e.currentTarget.blur(); setCharacter("operario"); });
   renderer.domElement.addEventListener("pointerdown", (e) => { if (WALK.active) WALK.drag = { x: e.clientX, y: e.clientY }; });
   window.addEventListener("pointermove", (e) => {
     if (!WALK.active || !WALK.drag) return;
+    WALK.lookT = performance.now();
     WALK.yaw -= (e.clientX - WALK.drag.x) * 0.006;
     WALK.pitch = Math.max(-0.15, Math.min(1.25, WALK.pitch + (e.clientY - WALK.drag.y) * 0.004));
     WALK.drag = { x: e.clientX, y: e.clientY };
@@ -6456,6 +6629,7 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
   });
   document.addEventListener("mousemove", (e) => {
     if (!WALK.active || document.pointerLockElement !== renderer.domElement) return;
+    WALK.lookT = performance.now();
     WALK.yaw -= e.movementX * 0.0032;
     WALK.pitch = Math.max(-0.15, Math.min(1.25, WALK.pitch + e.movementY * 0.0026));
   });
@@ -6463,7 +6637,7 @@ const APP_DATA = {"meta":{"empreendimento":"Revitalização da Orla da Praia do 
     const el = document.getElementById("walkLockHint");
     if (el) el.textContent = document.pointerLockElement ? "🎮 Mouse livre ativo — Esc libera o cursor" : "🎮 Clique no 3D para mouse livre (câmera estilo GTA)";
   });
-  renderer.domElement.addEventListener("wheel", (e) => { if (WALK.active) { e.preventDefault(); e.stopImmediatePropagation(); WALK.dist = Math.max(2.2, Math.min(16, WALK.dist * (e.deltaY > 0 ? 1.1 : 0.9))); } }, { capture: true, passive: false });
+  renderer.domElement.addEventListener("wheel", (e) => { if (WALK.active) { e.preventDefault(); e.stopImmediatePropagation(); WALK.dist = Math.max(2.2, Math.min(WALK.mode === "albatroz" ? 40 : 16, WALK.dist * (e.deltaY > 0 ? 1.1 : 0.9))); } }, { capture: true, passive: false });
   window.addEventListener("keydown", (e) => {
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
     if (e.code === "KeyG" && !DET.open) { WALK.active ? exitWalk() : enterWalk(); return; }
